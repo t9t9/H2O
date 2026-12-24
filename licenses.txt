@@ -1,0 +1,259 @@
+H2O - sources and licences
+==========================
+
+This file travels with every build of H2O. It lists the material by other
+people that is part of the program, and the notices that must stay with it.
+
+
+1. Typeface
+-----------
+H2O Text, the typeface on screen, is a modified copy of Pretendard: only the
+characters H2O shows and the weights 400 to 800 are kept, and the name is
+changed because the licence reserves the original one.
+
+Pretendard
+Copyright (c) 2021 Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+It builds on Source (Copyright 2014-2021 Adobe), Inter (Copyright (c) 2016 The
+Inter Project Authors) and M PLUS 1 (Copyright 2021 The M+ FONTS Project Authors).
+SIL Open Font License 1.1. The full text is section 7 of this file.
+
+
+2. Terrain (lake and ice scenes)
+--------------------------------
+3DEP data courtesy of the U.S. Geological Survey.
+Elevation tiles: Terrain Tiles, Tilezen / Mapzen, AWS Open Data
+(https://registry.opendata.aws/terrain-tiles/).
+Area: Teton Range and Jenny Lake, Wyoming. Resampled, with an added lake bed.
+
+
+3. Scanned materials and models
+-------------------------------
+All from Poly Haven (https://polyhaven.com), released under CC0 1.0.
+No credit is required. The authors are named here with thanks.
+
+Models, https://polyhaven.com/a/<name>
+  fir_tree_01, fir_sapling_medium   Rob Tuytel, Rico Cilliers
+  fern_02, grass_medium_01          Rob Tuytel, Rico Cilliers
+  shrub_04, boulder_01              Rico Cilliers
+  dry_branches_medium_01            Rico Cilliers
+  searsia_burchellii                James Ray Cock, Jenelle van Heerden
+  searsia_lucida                    James Ray Cock, Jenelle van Heerden
+  rock_moss_set_01, _02             Kless Gyzen
+  namaqualand_boulder_05            Jenelle van Heerden, Dario Barresi
+  namaqualand_boulder_06            Greg Zaal, Jenelle van Heerden
+  dead_tree_trunk                   Rob Tuytel
+  dead_tree_trunk_02                Jenelle van Heerden, Rico Cilliers
+  rock_face_02                      Dario Barresi, Rico Cilliers
+
+Materials, https://polyhaven.com/a/<name>
+  ganges_river_pebbles              Amal Kumar
+  river_small_rocks                 Rob Tuytel, Rico Cilliers
+  forest_leaves_02, mossy_rock      Rob Tuytel
+  forrest_ground_01, _03            Rob Tuytel
+  coast_sand_03, snow_02            Rob Tuytel
+  aerial_rocks_02, _04              Rob Tuytel
+  aerial_grass_rock                 Rob Tuytel
+  damp_beach_sand, dense_sand       Dimitrios Savva
+  rock_face_03                      Dario Barresi, Rico Cilliers
+
+
+4. Music
+--------
+'Borealis' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+
+Copyright (c) 2019 Scott Buckley
+Source:  https://www.scottbuckley.com.au/library/borealis/
+Licence: Creative Commons Attribution 4.0 International
+         https://creativecommons.org/licenses/by/4.0/
+Changed: the silent first five seconds are cut, the level is set and the music
+is encoded again. H2O starts it a few seconds in and muffles it under water.
+The work comes without warranties, as set out in section 5 of the licence.
+Keep the credit line above when you pass H2O on, and put it in the description
+of any video that has this music in it.
+
+
+5. Water recordings
+-------------------
+All from Freesound (https://freesound.org), released under CC0 1.0. No credit is
+required. The authors are named here with thanks. Pages: https://freesound.org/s/<number>/
+The recordings are filtered, mixed and cut into loops and single sounds.
+
+  In H2O    Number  Author                  Title
+  swell     460230  rucisko                 ocean waves 03
+  lap       637980  kyles                   waves lap at small boat hull motorboat +distant birds.flac
+  storm     574542  TRP                     Waves crashing on rocks spray CU storm at sea Irving Nature...
+            830338  pnwheeler               Wind howling over Reservoir No 2
+  wind      454213  kyles                   swirling winter wind gusty grains sand.flac
+            653951  janbezouska             Soft Neutral Wind
+  rapids    454154  kyles                   river rushing rapids close smooth liquidy detail.flac
+  brook     818648  Democrocernus           r17 babbling brook
+  forest    517913  enhuber                 Birds singing at stream
+  shore     614299  TheFlyFishingFilmmaker  Gentle waves on a lake
+  crash     803679  CVLTIV8R                Ocean Waves Crashing on the Coast of Big Lagoon, Redwoods
+  roar      426076  chris_dagorne           Storm waves breaking on sandy beach in Bournemouth - clean...
+  wash      717855  TRP                     230620 Ocean waves close wash, like pink noise, R-07 EM272s...
+  under     482167  Tim_Verberne            Underwater Ambience.wav
+            705057  felix.blume             Sea waves underwater, back and forth, with water bubbles re...
+  snow      715643  TRP                     130319 Wind, cold slow muffled, ice, near lake, NOTL
+  cave      196713  Andy_Gardner            Sea Cave
+            402929  Selector                Drops in the small cave
+  fizz      350752  CCCanary                Fairy ice whales.mp3
+            342448  rucisko                 icebergs 01
+  crack1-6  737896  Vrymaa                  Ice - Lake fractures
+  calve1-2  271008  CCCanary                glacierCalving.mp3
+  plop1     444017  lurpsis                 Splash 1
+  plop2     444016  lurpsis                 Splash 2
+  plop3     444018  lurpsis                 Splash 4
+
+
+6. Methods taken from open-source water projects
+------------------------------------------------
+H2O is written from scratch and contains no file from these projects. It does
+use formulas, constants and structures learned from them, so their notices are
+kept here. All of them are under the MIT License printed below.
+
+  WateryJS                    https://github.com/maxliebscher/WateryJS
+    Copyright (c) 2026 Max Liebscher and WateryJS contributors
+  Open Water                  https://github.com/Leonxlnx/open-water
+    Copyright (c) 2026 Leonxlnx
+  web-ocean                   https://github.com/Noniv/web-ocean
+    Copyright (c) 2026 Maksymilian Dendura
+  Tidewater                   https://github.com/dgreenheck/tidewater
+    Copyright (c) 2026 DRG Software Solutions LLC
+  Ultra Water                 https://github.com/IanCadle/Ultra-Water
+    Copyright (c) 2026 Humpalumps
+  webgpu-sky-atmosphere       https://github.com/JolifantoBambla/webgpu-sky-atmosphere
+    Copyright (c) 2024 Lukas Herzberger
+  WebGL Water                 https://github.com/evanw/webgl-water
+    Copyright (c) 2011 Evan Wallace
+  three.js (AgX tone curve)   https://github.com/mrdoob/three.js
+    Copyright (c) 2010-2026 three.js authors
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+7. Licence of Pretendard and H2O Text
+--------------------------------------
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name 'Pretendard'.
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/),
+with Reserved Font Name 'Source'.
+Source is a trademark of Adobe in the United States and/or other countries.
+
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter),
+with Reserved Font Name 'Inter'.
+
+Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS),
+with Reserved Font Name 'M PLUS 1'.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
