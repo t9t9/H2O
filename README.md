@@ -2,7 +2,7 @@
 
 Photorealistic water that runs in your browser: open ocean, a mountain river, a lake, a wave that curls and breaks, clear ice and an iceberg. Everything is drawn in real time with WebGPU, or with WebGL 2 where WebGPU is not available. There is no engine or rendering library underneath.
 
-**[Run it in your browser](https://t9t9.github.io/H2O/)** · [Watch the 30-second film](https://t9t9.github.io/H2O/media/h2o.mp4) · [Download the offline version](https://github.com/t9t9/H2O/raw/main/index.html) (62 MB) · [Screenshots](#screenshots)
+**[Run it in your browser](https://t9t9.github.io/H2O/)** · [Watch the 30-second film](https://t9t9.github.io/H2O/media/h2o.mp4) · [Download the offline version](https://t9t9.github.io/H2O/download.html) (62 MB) · [Screenshots](#screenshots)
 
 [![A tour of the water: ocean, breaking wave, beach, river, lake, ice, iceberg, clouds and the controls](media/preview.webp)](https://t9t9.github.io/H2O/media/h2o.mp4)
 
@@ -12,7 +12,7 @@ Photorealistic water that runs in your browser: open ocean, a mountain river, a 
 
 **Offline:**
 
-1. Download [`index.html`](https://github.com/t9t9/H2O/raw/main/index.html).
+1. Download [`index.html`](https://t9t9.github.io/H2O/download.html). The download starts by itself. It is the same file as the one in this repository.
 2. Double-click it.
 
 The downloaded file needs no server, installation or internet connection. The code, models, textures, music and water recordings are all inside the file.
