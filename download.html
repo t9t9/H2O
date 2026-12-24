@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download H2O</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2C10 11 6 16 6 21a10 10 0 0 0 20 0C26 16 22 11 16 2z' fill='%2358a6c8'/></svg>">
+<style>
+@font-face{font-family:"H2O Text";src:url(assets/fonts/H2OText.woff2) format("woff2");font-weight:400 800}
+:root{color-scheme:dark}
+body{margin:0;box-sizing:border-box;min-height:100vh;display:grid;align-content:center;padding:32px clamp(24px,9vw,170px);background:#05141a;color:#f3f7f6;font:450 18px/1.6 "H2O Text",Pretendard,system-ui,sans-serif}
+h1{margin:0 0 14px;font-size:44px;font-weight:700;line-height:1.15;letter-spacing:-.015em}
+p{margin:0 0 10px;max-width:35em}
+p.more{margin-top:22px;color:#f3f7f6bd}
+a{color:inherit;text-decoration:underline 2px #ff5b1f;text-underline-offset:.32em}
+a:focus-visible{outline:2px solid #ff5b1f;outline-offset:5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Your download is starting</h1>
+<p>Save index.html (62 MB), then double-click it. It runs without a server or an internet connection.</p>
+<p>Nothing happened? <a id="file" href="offline/index.html" download="index.html">Download index.html</a></p>
+<p class="more"><a href="./">Run H2O in the browser</a> or see it <a href="https://github.com/t9t9/H2O">on GitHub</a>.</p>
+</main>
+<script>document.getElementById('file').click();</script>
+</body>
+</html>
