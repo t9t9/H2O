@@ -2208,15 +2208,18 @@ var o:Node;o.p = a * c.w.x + b * c.w.y + e * c.w.z + f * c.w.w;o.d = a.xy * c.d.
 let ns = i32(B.g.w);let si = i32(ii)% ns;let wk = i32(ii)/ ns;let side = f32(vi & 1u);let j = i32(vi >> 1u);let M = i32(B.e.z);let tip = i32(B.e.w);let t = B.t.x;
 let xs = F.cam.x + B.g.x * sinh(B.g.y + f32(si)* B.g.z);let x = F.cam.x + B.g.x * sinh(B.g.y +(f32(si)+ side)* B.g.z);let i = baseWave(xs,t)+ f32(wk)- 1.0;let sp = max(abs(B.g.x * cosh(B.g.y + f32(si)* B.g.z)* B.g.z),0.02);
 let tau = tauOf(x,i,t);let rf = refOf(tau);let zc = zOf(rf.x);let amp = ampOf(zc);let c = cubic(rowOf(tau));let a = nodeAt(c,max(j - 1,0));let b = nodeAt(c,min(j + 1,M - 1));let n = nodeAt(c,j);let T = B.t.y / B.s.w;
-let zp = zcAt(tau + T);let zn = zcAt(tau - T);let zh = min(0.5 *(zc + zp),B.h.x);let zl = max(0.5 *(zc + zn),B.c.w);let L = B.s.x;let z0 = zc + n.p.x * B.s.y;let z = clamp(z0,zl,zh);let cl = select(0.0,1.0,abs(z - z0)> 1e-4);
+let s = tau - B.q.x;let outer = j <= tip;let tp = nodeAt(c,tip).p;let shut = smoothstep(0.1,0.6,s);let u = mix(n.p.x,select(max(n.p.x,tp.x),min(n.p.x,tp.x),outer),shut);let X = tp.x - u;
+let zp = zcAt(tau + T);let zn = zcAt(tau - T);let zh = min(0.5 *(zc + zp),B.h.x);let zl = max(0.5 *(zc + zn),B.c.w);let L = B.s.x;let z0 = zc + u * B.s.y;let z = clamp(z0,zl,zh);let cl = select(0.0,1.0,abs(z - z0)> 1e-4);
 var y = n.p.y * L * amp * smoothstep(zl,zl + 6.0,z)*(1.0 - cl);if(cl > 0.5 && z0 > z && zh > B.h.x - 0.01){y = secAt(z - zc,rowOf(tau),amp).top;}let e = 0.6;let tx =(tauOf(x + e,i,t)- tauOf(x - e,i,t))/(2.0 * e);let dr = select(B.r.w,B.r.z,tau <= B.q.x);let mv = select(0.0,1.0,tau > 0.0 && rowOf(tau)< B.r.y - 1.0);
 let dj = vec3f(0.0,(b.p.y - a.p.y)* L * amp,max(abs(b.p.x - a.p.x),1e-5)* sign(b.p.x - a.p.x + 1e-7)* B.s.y);let dx = vec3f(1.0,n.d.y / dr * mv * L * amp * tx,(rf.y + n.d.x / dr * mv)* B.s.y * tx);
 var N = normalize(cross(dj,dx));if(cl > 0.5 || !(dot(N,N)> 0.5)){N = vec3f(0.0,1.0,0.0);}
-let lf = labOf(n.p,zc,zl,zh);let lab = lf.x;let zlab = select(zc + lab * B.s.y,z,cl > 0.5);let str = clamp(length(dj)/ max(abs(b.p.z - a.p.z)* B.s.y,1e-3),0.3,6.0);let s = tau - B.q.x;let outer = j <= tip;
+let jn = shut *(1.0 - smoothstep(0.05,0.25,abs(X)))*(1.0 - cl);
+if(jn > 0.0){let r = rowOf(tau);let dz = z - zc;let h = 0.2;let g =(secAt(dz + h,r,amp).top - secAt(dz - h,r,amp).top)/(2.0 * h);y = mix(y,secAt(dz,r,amp).top * smoothstep(zl,zl + 6.0,z),jn);N = normalize(mix(N,normalize(vec3f(g * rf.y * B.s.y * tx,1.0,-g)),jn));}
+let lf = labOf(n.p,zc,zl,zh);let lab = lf.x;let zlab = select(zc + lab * B.s.y,z,cl > 0.5);let str = clamp(length(dj)/ max(abs(b.p.z - a.p.z)* B.s.y,1e-3),0.3,6.0);
 let flute = smoothstep(-2.4,-0.4,s)*(1.0 - smoothstep(18.0,select(84.0,40.0,outer),abs(f32(j - tip))))*(1.0 - cl);
 let dF = length(vec2f(x - F.cam.x,z - F.cam.z));let hz = mix(1.0,B.h.z,smoothstep(B.c.w,B.c.w + 30.0,z))*(1.0 - 0.8 * flute)* smoothstep(B.h.x,B.h.x - 4.0,z)* select(1.0,mix(0.10,1.0,smoothstep(0.2,7.0,dF)),B.m.w > 0.0);let d = waveDisp(vec2f(x,zlab),max(sp,0.12)* 1.2,5)* hz / max(str,1.0);
-let T1 = normalize(vec3f(1.0,0.0,0.0)- N * N.x);let T2 = cross(T1,N);var p = vec3f(x,y,z)+ N * d.y + T1 * d.x + T2 *(d.z *(1.0 - cl));
-let tp = nodeAt(c,tip).p;let X = tp.x - n.p.x;var wh = 0.0;
+let T1 = normalize(vec3f(1.0,0.0,0.0)- N * N.x);let T2 = cross(T1,N);var p = vec3f(x,y,z)+(N * d.y + T1 * d.x + T2 *(d.z *(1.0 - cl)))*(1.0 - jn);
+var wh = 0.0;
 if(outer){wh = smoothstep(-0.10,0.22,s)*(1.0 - smoothstep(mix(0.42,1.0,smoothstep(0.0,1.6,s)),mix(1.0,1.9,smoothstep(0.0,1.6,s)),X));}else{wh = smoothstep(-0.02,0.15,s)*(1.0 - smoothstep(0.06,mix(0.55,0.32,smoothstep(0.0,2.0,s)),-X));}wh *= 1.0 - cl;
 let lip = smoothstep(-0.95,-0.25,s)*(1.0 - smoothstep(0.02,0.20,abs(X)))* smoothstep(0.08,0.0,length(n.p.xy - tp.xy)- 0.10)*(1.0 - step(0.0,s))* select(0.45,1.0,outer);
 if(wh > 0.004){
@@ -2277,7 +2280,7 @@ let L = Lt *(1.0 - Fr)+ Lr * Fr;let Lf = vec3f(0.72,0.80,0.82)* INV_PI *(l.sun *
 struct Out{@location(0)c:vec4f,@location(1)m:vec4f}
 @fragment fn fs(v:VO)-> Out{
 let W = v.w + F.cam.xyz;let dist = length(v.w);let V = -v.w / dist;let S = F.sun.xyz;let e = ign(v.pos.xy,F.time.z);let uv0 = v.pos.xy * F.size.zw;let tau = v.k.y;let s = tau - B.q.x;let amp = ampOf(v.z.x);let wh = v.k.x;let str = max(v.k.z,1.0);let k = cutOf(W.x,tau,v.z.x,amp);
-let gN = cross(dpdx(v.w),dpdy(v.w));let un = dot(gN,v.n)* dot(gN,V)< 0.0;var N0 = normalize(v.n);let bn = dot(N0,V);if(bn < 0.03 && !un){N0 = normalize(N0 + V *(0.03 - bn));}let T1 = normalize(vec3f(1.0,0.0,0.0)- N0 * N0.x);let T2 = cross(T1,N0);let q = v.q.xy;let dx = dpdx(q);let dy = dpdy(q);let fp = max(length(dx),length(dy));
+let gN = cross(dpdx(v.w),dpdy(v.w));let un = B.v.x < 0.35 && dot(gN,v.n)* dot(gN,V)< 0.0;var N0 = normalize(v.n);let bn = dot(N0,V);if(bn < 0.03 && !un){N0 = normalize(N0 + V *(0.03 - bn));}let T1 = normalize(vec3f(1.0,0.0,0.0)- N0 * N0.x);let T2 = cross(T1,N0);let q = v.q.xy;let dx = dpdx(q);let dy = dpdy(q);let fp = max(length(dx),length(dy));
 let gp = q - F.wind.xy * F.time.x * F.wind.z * 0.3;let gust = clamp(1.0 + 0.65 * fbm2(gp / 38.0,3),0.45,1.6);let w = waveAt(q,dx,dy,gust);let rk = B.h.z *(1.0 - 0.45 * v.z.w);let fl = fluteAt(q,fp)* vec2f(v.z.w,v.z.w * v.z.w);
 var f:Facets;f.m = vec2f(w.s.x * rk + fl.x,w.s.y * rk / str);f.v = w.v * vec3f(1.0,1.0 /(str * str),1.0 / str)*(rk * rk)+ vec3f(0.0007 + fl.y,0.0007,0.0);
 let Vl = vec3f(dot(V,T1),dot(V,N0),dot(V,T2));let hv = Vl.xz / max(length(Vl.xz),1e-4);let lim = max(Vl.y,0.02)/ max(length(Vl.xz),1e-4)* 0.96 + 0.01;let al = dot(f.m,hv);if(al > lim && !un){f.m -= hv *(al - lim);}let N = normalize(T1 * -f.m.x + N0 - T2 * f.m.y);
@@ -2567,7 +2570,8 @@ c:vec4f,
 g:vec4f,
 k:vec4f,
 l:vec4f,
-m:vec4f
+m:vec4f,
+v:vec4f
 }
 var<uniform> B:SurfP;
 var tWave:texture_2d<f32>;
