@@ -2094,6 +2094,27 @@ r:vec4f,
 s:vec4f,
 l:vec4f,
 k:vec4f
+}`,"../shaders/surf/bore.wgsl":`var tBore:texture_2d<f32>;
+struct Bore{z:f32,v:f32,e:f32,s:f32,h:f32,p:f32,l:f32,d:f32}
+fn lobe(u:f32,n:i32,t:f32)-> f32{let i = floor(t);let f = t - i;let k = i32(i)& 1023;return mix(wob1(u,n,700 + k),wob1(u,n,701 + k),f * f *(3.0 - 2.0 * f));}
+fn boreLen(b:vec4f)-> f32{return 1.9 * b.x + 0.08;}
+fn boreLag(b:vec4f)-> f32{return 0.667 * boreLen(b)*(1.0 - smoothstep(0.0,0.9,b.y));}
+fn boreAt(x:f32,t:f32)-> Bore{
+let n = i32(textureDimensions(tBore).x);let W = B.s.z * B.t.y;let u = x / W;let q =(u + 0.5)* f32(n)- 0.5;let i = i32(floor(q));var f = q - floor(q);let i0 =((i % n)+ n)% n;let i1 =(i0 + 1)% n;let a0 = textureLoad(tBore,vec2i(i0,0),0);let a1 = textureLoad(tBore,vec2i(i1,0),0);let b0 = textureLoad(tBore,vec2i(i0,1),0);let b1 = textureLoad(tBore,vec2i(i1,1),0);
+var o:Bore;var g = 1.0;if(max(a0.w,a1.w)> 0.0){g = 1.0 + 0.26 * lobe(u,83,t * 0.4)+ 0.13 * lobe(u,211,t * 0.7);}let z0 = a0.x - boreLag(b0)* g;let z1 = a1.x - boreLag(b1)* g;o.d =(z1 - z0)* f32(n)/ W;if(abs(a1.x - a0.x)> 0.8){f = step(0.5,f);o.d = 0.0;}
+let a = mix(a0,a1,f);let b = mix(b0,b1,f);o.z = mix(z0,z1,f);o.v = a.y;o.e = a.z;o.s = a.w;o.h = b.x;o.p = b.y;o.l = boreLen(b)* g;return o;
+}
+fn boreTop(k:Bore,s:f32,base:f32,back:f32)-> vec2f{
+if(s <= 0.0){let w = smoothstep(0.35,1.3,-s);return vec2f(mix(k.e,back,w),0.0);}let q = s / k.l;if(q >= 1.0){return vec2f(base,0.0);}let H = max(k.e - base,0.0);return vec2f(base + H *(1.0 - q * q),-2.0 * H * q / k.l);
+}
+fn boreOn(k:Bore,s:f32,cell:f32)-> f32{return smoothstep(0.0,0.5,k.s)* smoothstep(-1.5,-1.1,s)*(1.0 - smoothstep(k.l + 1.5 * cell,k.l + 2.5 * cell,s));}
+fn boreFlow(k:Bore,s:f32,V:vec2f,r:f32)-> vec2f{
+if(s >= k.l || k.s <= 0.0){return V;}var u = V;if(s > 0.0){u.y = k.v -(k.v - V.y)* r;}
+return mix(u,vec2f(0.0,k.v *(1.0 + 0.30 * smoothstep(0.0,0.7,s / k.l))),smoothstep(0.0,0.5,k.s)* smoothstep(0.05,0.40,k.p)* smoothstep(-2.2,-0.3,s));
+}
+fn boreWhite(k:Bore,s:f32,rise:f32,dep:f32)-> vec2f{
+let b = min(s,0.0);let q = saturate(s / k.l)* 0.85;let g = smoothstep(0.0,0.15,k.p)* smoothstep(q - 0.10,q + 0.12,k.p)* smoothstep(0.0,0.5,k.s)* smoothstep(0.0,0.14,rise)* smoothstep(0.0,0.10,dep);
+return g * vec2f(0.95 * smoothstep(-2.8,-1.8,b)+ 0.75 * exp(b / 0.6),min(1.7 * exp(b / 0.75),1.3));
 }`,"../shaders/surf/ground.wgsl":`#define TRI 1
 #define PAINT 1
 #include solid/ground
@@ -2297,6 +2318,7 @@ let ae = aerial(uv0,dist,-V);col = col * ae.t + ae.s;let mvp = v.pc.xy / v.pc.z 
 #include lib/fullscreen
 var sLin:sampler;
 #include surf/wave
+#include surf/bore
 struct SwP{
 a:vec4f,
 b:vec4f,
@@ -2307,6 +2329,7 @@ var tS:texture_2d<f32>;
 var tBed:texture_2d<f32>;
 var tB:texture_2d<f32>;
 var tHgt:texture_2d<f32>;
+var tK:texture_2d<f32>;
 var sWX:sampler;
 const GR = 9.81;
 fn dim()-> vec2i{return vec2i(textureDimensions(tBed));}
@@ -2324,11 +2347,12 @@ for(var y = 0;y < 4;y++){for(var x = 0;x < 4;x++){s += textureLoad(tHgt,hw(b + v
 fn face(ha:f32,ba:f32,hb:f32,bb:f32,u:f32)-> f32{return max(select(hb + bb,ha + ba,u >= 0.0)- max(ba,bb),0.0);}
 struct Sea{h:f32,w:f32,k:f32}
 fn seaAt(i:vec2i,bed:f32)-> Sea{var o:Sea;let k = 1.0 - f32(i.y)* R.a.x / 2.2;o.k = 0.0;o.h = 0.0;o.w = 0.0;if(k <= 0.0){return o;}let p = posOf(i);let e = surfTop(p.x,p.y,R.b.w);let h0 = max(-bed,0.1);o.h = max(h0 + e,0.05);let c = sqrt(GR * o.h *(h0 + o.h)/(2.0 * h0));o.w = c *(1.0 - h0 / o.h);o.k = 1.0 - pow(1.0 - k * k,R.a.y * 60.0);return o;}
+fn squash(d:f32)-> f32{let m = min(d,0.0);return 1.6 * m * m;}
 @fragment fn fsV(v:FS)-> @location(0)vec4f{
 let i = vec2i(v.pos.xy);let n = dim();let c = St(i);let r = St(i + vec2i(1,0));let l = St(i - vec2i(1,0));let t = St(i + vec2i(0,1));let b = St(i - vec2i(0,1));let rb = St(i + vec2i(1,-1));let lt = St(i + vec2i(-1,1));let bc = Bd(i);let br = Bd(i + vec2i(1,0));let bt = Bd(i + vec2i(0,1));let dx = R.a.x;let dt = R.a.y;
 let wu = 0.25 *(c.z + r.z + b.z + rb.z);let uw = 0.25 *(c.y + l.y + t.y + lt.y);let up = 0.72;
 let ux = mix((r.y - l.y)* 0.5,select(r.y - c.y,c.y - l.y,c.y > 0.0),up);let uz = mix((t.y - b.y)* 0.5,select(t.y - c.y,c.y - b.y,wu > 0.0),up);let wx = mix((r.z - l.z)* 0.5,select(r.z - c.z,c.z - l.z,uw > 0.0),up);let wz = mix((t.z - b.z)* 0.5,select(t.z - c.z,c.z - b.z,c.z > 0.0),up);
-var u = c.y - dt / dx *(c.y * ux + wu * uz)- dt * GR *(r.x + br - c.x - bc)/ dx;var w = c.z - dt / dx *(uw * wx + c.z * wz)- dt * GR *(t.x + bt - c.x - bc)/ dx;
+var u = c.y - dt / dx *(c.y * ux + wu * uz)- dt * GR *(r.x + br - c.x - bc)/ dx;var w = c.z - dt / dx *(uw * wx + c.z * wz)- dt *(GR *(t.x + bt - c.x - bc)+ squash(t.z - c.z)- squash(c.z - b.z))/ dx;
 let hu = face(c.x,bc,r.x,br,u);let hw = face(c.x,bc,t.x,bt,w);u /= 1.0 + dt * R.a.z * length(vec2f(u,wu))/ pow(max(hu,0.006),1.333);w /= 1.0 + dt * R.a.z * length(vec2f(uw,w))/ pow(max(hw,0.006),1.333);
 if(hu < 0.0012){u = 0.0;}if(hw < 0.0012 || i.y == n.y - 1){w = 0.0;}let s = seaAt(i,bc);w = mix(w,s.w,s.k);u *= 1.0 - s.k;let lim = 0.45 * dx / dt;return vec4f(c.x,clamp(u,-lim,lim),clamp(w,-lim,lim),0.0);
 }
@@ -2337,20 +2361,46 @@ fn flux(a:vec4f,ba:f32,b:vec4f,bb:f32,u:f32)-> f32{let q = u * face(a.x,ba,b.x,b
 let i = vec2i(v.pos.xy);let c = St(i);let r = St(i + vec2i(1,0));let l = St(i - vec2i(1,0));let t = St(i + vec2i(0,1));let b = St(i - vec2i(0,1));let bc = Bd(i);var fb = flux(b,Bd(i - vec2i(0,1)),c,bc,b.z);if(i.y == 0){fb = 0.0;}
 var h = c.x - flux(c,bc,r,Bd(i + vec2i(1,0)),c.y)+ flux(l,Bd(i - vec2i(1,0)),c,bc,l.y)- flux(c,bc,t,Bd(i + vec2i(0,1)),c.z)+ fb;let s = seaAt(i,bc);h = mix(h,s.h,s.k);if(bc > -0.02){h -= R.c.w * R.a.y;}return vec4f(max(h,0.0),c.y,c.z,0.0);
 }
+@fragment fn fsK(v:FS)-> @location(0)vec4f{
+let x = i32(v.pos.x);let n = dim().y;let dx = R.a.x;let a = textureLoad(tBore,vec2i(x,0),0);let zp = a.x + a.y * R.a.w;var top = 0.0;var st = 0.0;var jb = 0;
+for(var j = 2;j < n - 2;j++){
+let b = textureLoad(tS,vec2i(x,j - 2),0);if(b.z < 0.02 || b.x < 0.004){continue;}let f = textureLoad(tS,vec2i(x,j + 2),0).x;let d = b.x - f - max(Bd(vec2i(x,j + 2))- Bd(vec2i(x,j - 2)),0.0)* smoothstep(0.0,0.04,f);if(d <= 0.0){continue;}
+let z = R.b.y +(f32(j)+ 0.5)* dx;let c = d * smoothstep(0.02,0.4,b.z)*(1.0 + 0.6 * a.w * exp(-sq((z - zp)/ 0.5)));if(c > top){top = c;st = d;jb = j;}
+}
+if(jb == 0){return vec4f(0.0);}
+let m = max(i32(ceil(0.75 / dx)),3);let jc = max(jb - m,1);let ja = min(jb + m,n - 1);let q0 = St(vec2i(x,jc - 1));let q1 = St(vec2i(x,jc));let q2 = St(vec2i(x,jc + 1));let e =(q0.x + Bd(vec2i(x,jc - 1))+ q1.x + Bd(vec2i(x,jc))+ q2.x + Bd(vec2i(x,jc + 1)))/ 3.0;let w =(q0.z + q1.z + q2.z)/ 3.0;
+let ha = St(vec2i(x,ja)).x;let ea = ha + Bd(vec2i(x,ja));let wet = smoothstep(0.0,0.04,ha);var s = 0.0;var H = 0.0;
+for(var j = jc;j <= ja;j++){let bd = Bd(vec2i(x,j));let am = mix(ha,max(ea - bd,0.0),wet);let full = max(e - bd - am,0.0);s += clamp((St(vec2i(x,j)).x - am)/ max(full,0.01),0.0,1.2);if(j == jb){H = full;}}
+let wa = St(vec2i(x,ja)).z * step(0.01,ha);let du = w - wa;if(v.pos.y < 1.0){return vec4f(R.b.y +(f32(jc)+ s)* dx,e,clamp(((ha + H)* w - ha * wa)/ max(H,0.02),0.0,6.0),H);}
+let wide = 4.0 * dx * H / max(st,1e-3)- 3.0 * dx;let sharp = max(smoothstep(0.35,0.70,H / max(wide,0.10)),1.0 - wet);return vec4f(sharp * smoothstep(0.015,0.07,H)* smoothstep(0.04,0.35,du),sharp * smoothstep(0.25,1.1,du)* smoothstep(0.02,0.12,H)* smoothstep(1.33,1.60,(ha + H)/ max(ha,0.02)),smoothstep(0.004,0.05,H)* smoothstep(0.02,0.2,du),0.0);
+}
+@fragment fn fsM(v:FS)-> @location(0)vec4f{
+let n = i32(textureDimensions(tBore).x);let x = i32(v.pos.x);let dt = max(R.a.w,1e-4);let a = textureLoad(tBore,vec2i(x,0),0);let b = textureLoad(tBore,vec2i(x,1),0);let zp = a.x + a.y * dt;let c = textureLoad(tK,vec2i(x,0),0);let old = b.w > 0.5 && abs(c.x - zp)< 1.0;let z0 = select(c.x,zp,old);
+let m = max(i32(round(1.3 / R.a.x)),4);var k0 = 0.0;var k1 = 0.0;var k2 = 0.0;var y0 = 0.0;var y1 = 0.0;var q = vec3f(0.0);var g = vec2f(0.0);var gw = 0.0;
+for(var i = -m;i <= m;i++){let xi =(((x + i)% n)+ n)% n;let r = textureLoad(tK,vec2i(xi,0),0);let l = textureLoad(tK,vec2i(xi,1),0);let d = f32(i)/ f32(m + 1);let u = sq(1.0 - d * d);let w = u * l.z *(1.0 - smoothstep(0.7,1.2,abs(r.x - z0)));let y = r.x - z0;k0 += w;k1 += w * d;k2 += w * d * d;y0 += w * y;y1 += w * y * d;q += r.yzw * w;g += l.xy * w;gw += u;}
+var o0 = vec4f(a.x,a.y,a.z,a.w * exp(-dt / 0.15));var o1 = vec4f(b.x,b.y * exp(-dt / 0.15),b.z,b.w);
+if(k0 > 1e-3){
+let D = k0 * k2 - k1 * k1;let z = z0 + select(y0 / k0,(k2 * y0 - k1 * y1)/ max(D,1e-6),D > 1e-3 * k0 * k0);let e = q / k0;let f = g / max(gw,1e-4);
+if(old){let h = exp(-dt / 0.10);let r = z - zp;let s = 1.0 - exp(-dt / 0.12);o0 = vec4f(zp +(1.0 - h * h)* r,clamp(a.y + sq(1.0 - h)* r / dt,-1.0,9.0),mix(a.z,e.x,s),mix(a.w,f.x,s));o1 = vec4f(mix(b.x,e.z,s),mix(b.y,f.y,s),mix(b.z,e.y,s),1.0);}
+else{o0 = vec4f(z,e.y,e.x,0.0);o1 = vec4f(e.z,0.0,e.y,1.0);}
+}
+if(v.pos.y < 1.0){return o0;}return o1;
+}
 @fragment fn fsT(v:FS)-> @location(0)vec4f{
-let i = vec2i(v.pos.xy);let c = St(i);let l = St(i - vec2i(1,0));let b = St(i - vec2i(0,1));let dx = R.a.x;let dt = R.a.w;let U = vec2f(c.y + l.y,c.z + b.z)* 0.5;let sz = vec2f(dim())* dx;let q = v.uv - U * dt / sz;let o = textureSampleLevel(tB,sWX,q,0.0);let me = textureLoad(tB,i,0);
+let i = vec2i(v.pos.xy);let c = St(i);let l = St(i - vec2i(1,0));let b = St(i - vec2i(0,1));let dx = R.a.x;let dt = R.a.w;let p = posOf(i);let k = boreAt(p.x,R.b.w);let sb = p.y - k.z;let on = boreOn(k,sb,dx);let bc = Bd(i);
+let zf =(k.z + k.l + 1.5 * dx - R.b.y)/ dx - 0.5;let jf = i32(floor(zf));let fa = mix(St(vec2i(i.x,jf)),St(vec2i(i.x,jf + 1)),zf - floor(zf));let am = fa.x;let past = sb - k.l;let ft = boreTop(k,sb,bc + am,bc + c.x);var hb = ft.x - bc;if(past > 0.0){hb = select(am,-min(past * 2.0 * k.h / k.l,0.25),am < 0.003);}let dep = mix(c.x,hb,on);let dp = max(dep,0.0);let wet = smoothstep(0.003,0.02,dp);
+let U = boreFlow(k,sb,select(vec2f(c.y + l.y,c.z + b.z)* 0.5,fa.yz,on > 0.0 && sb > 0.0),min(am / max(dp,1e-3),1.0));let sz = vec2f(dim())* dx;let q = v.uv - U * dt / sz;let o = textureSampleLevel(tB,sWX,q,0.0);let me = textureLoad(tB,i,0);
 let e = 1.5 / vec2f(dim());let bl =(textureSampleLevel(tB,sWX,q + vec2f(e.x,0.0),0.0)+ textureSampleLevel(tB,sWX,q - vec2f(e.x,0.0),0.0)+ textureSampleLevel(tB,sWX,q + vec2f(0.0,e.y),0.0)+ textureSampleLevel(tB,sWX,q - vec2f(0.0,e.y),0.0))* 0.25;
-let sp = length(U);let dv =(c.y - l.y + c.z - b.z)/ dx;let wet = smoothstep(0.003,0.02,c.x);let r = St(i + vec2i(1,0));let t = St(i + vec2i(0,1));let gx =(r.x + Bd(i + vec2i(1,0))- l.x - Bd(i - vec2i(1,0)))/(2.0 * dx);let gz =(t.x + Bd(i + vec2i(0,1))- b.x - Bd(i - vec2i(0,1)))/(2.0 * dx);let front = smoothstep(0.10,0.36,length(vec2f(gx,gz))- 0.10 * step(c.x,0.02));
-let src =(smoothstep(0.6,3.2,-dv)* smoothstep(0.3,1.3,sp)+ front * smoothstep(0.5,1.8,sp)* 0.8)* wet;let turb = clamp(mix(o.y,bl.y,0.2)* exp(-dt / 0.9)+ src * 7.0 * dt,0.0,1.4);let f0 = mix(o.x,bl.x,0.03 + 0.10 * saturate(turb));var foam = clamp(f0 * exp(-dt / mix(26.0,3.2,smoothstep(0.25,1.1,f0)))+ src * 11.0 * dt,0.0,1.8);
-let k = 1.0 - f32(i.y)* dx / 2.6;if(k > 0.0){let p = posOf(i);foam = mix(foam,foamOf(ageAt(tauOfCut(cutNear(p.x,p.y,R.b.w)),p.y))* 0.75,k);}
-let bc = Bd(i);let e0 = c.x + bc;var top = e0;
-for(var s = 1;s < 15;s++){let j = i - vec2i(0,s);let q0 = St(j);let H = q0.x + Bd(j)- e0;if(q0.x < 0.05 || H < 0.03){continue;}let x = f32(s)* dx /(1.9 * H + 0.08);if(x < 1.0){top = max(top,e0 + H *(1.0 - x * x)* smoothstep(0.35,1.3,q0.z));}}
-let roll = top - e0;let rf = smoothstep(0.015,0.16,roll);let dep = c.x + roll;
-if(c.x < 0.003){foam = min(foam,me.x)* exp(-dt / 1.6);}let w = max(me.z * exp(-dt / 26.0),smoothstep(0.001,0.006,dep));return vec4f(max(foam,rf * 1.6),max(turb,rf * 1.25),w,dep);
+let sp = length(U);let dv =(c.y - l.y + c.z - b.z)/ dx;let r = St(i + vec2i(1,0));let t = St(i + vec2i(0,1));let gx =(r.x + Bd(i + vec2i(1,0))- l.x - Bd(i - vec2i(1,0)))/(2.0 * dx);let gz =(t.x + Bd(i + vec2i(0,1))- b.x - Bd(i - vec2i(0,1)))/(2.0 * dx);let steep = smoothstep(0.10,0.36,length(vec2f(gx,gz))- 0.10 * step(c.x,0.02));
+let src =(smoothstep(0.6,3.2,-dv)* smoothstep(0.3,1.3,sp)+ steep * smoothstep(0.5,1.8,sp)* 0.8)* wet *(1.0 - on);let wh = boreWhite(k,sb,dp - am,dp);
+let turb = max(clamp(mix(o.y,bl.y,0.2)* exp(-dt / 0.9)+ src * 7.0 * dt,0.0,1.4),wh.y);let f0 = mix(o.x,bl.x,0.03 + 0.10 * saturate(turb));var foam = clamp(f0 * exp(-dt / mix(26.0,3.2,smoothstep(0.25,1.1,f0)))+ src * 11.0 * dt,0.0,1.8);
+let ks = 1.0 - f32(i.y)* dx / 2.6;if(ks > 0.0){foam = mix(foam,foamOf(ageAt(tauOfCut(cutNear(p.x,p.y,R.b.w)),p.y))* 0.75,ks);}
+if(dp < 0.003){foam = min(foam,me.x)* exp(-dt / 1.6);}let w = max(me.z * exp(-dt / 26.0),mix(smoothstep(0.001,0.006,dp),max(saturate(0.5 - past / dx),smoothstep(0.001,0.006,am)),on));return vec4f(max(foam,wh.x),turb,w,dep);
 }
 @fragment fn fsSS(v:FS)-> @location(0)vec4f{return St(vec2i(v.pos.xy)- vec2i(i32(R.a.x),0));}
 @fragment fn fsSB(v:FS)-> @location(0)vec4f{return textureLoad(tB,cl(vec2i(v.pos.xy)- vec2i(i32(R.a.x),0)),0);}
-fn Top(i:vec2i)-> f32{return textureLoad(tB,cl(i),0).w + Bd(i);}
+@fragment fn fsSM(v:FS)-> @location(0)vec4f{let n = i32(textureDimensions(tBore).x);let x = i32(v.pos.x)- i32(R.a.x);return textureLoad(tBore,vec2i(((x % n)+ n)% n,i32(v.pos.y)),0);}
+fn Top(i:vec2i)-> f32{return max(textureLoad(tB,cl(i),0).w,0.0)+ Bd(i);}
 @fragment fn fsF(v:FS)-> @location(0)vec4f{let i = vec2i(v.pos.xy);let c = St(i);let l = St(i - vec2i(1,0));let b = St(i - vec2i(0,1));let k = 1.0 /(2.0 * R.a.x);return vec4f((Top(i + vec2i(1,0))- Top(i - vec2i(1,0)))* k,(Top(i + vec2i(0,1))- Top(i - vec2i(0,1)))* k,(c.y + l.y)* 0.5,(c.z + b.z)* 0.5);}`,"../shaders/surf/swash_surface.wgsl":`#include lib/frame
 #include sky/atmo_lut
 #include lib/aerial
@@ -2360,6 +2410,7 @@ fn Top(i:vec2i)-> f32{return textureLoad(tB,cl(i),0).w + Bd(i);}
 #include water/rewind
 #include surf/wave
 #include surf/swashmap
+#include surf/bore
 #include surf/white
 struct SwS{
 g:vec4f,
@@ -2381,13 +2432,20 @@ let n = vec2i(textureDimensions(tHgt));let q =(p - G.t.xy)/ G.t.z + vec2f(n)* 0.
 var wx = vec4f(g.x * g.x * g.x,3.0 * f3.x - 6.0 * f2.x + 4.0,-3.0 * f3.x + 3.0 * f2.x + 3.0 * f.x + 1.0,f3.x)/ 6.0;var wy = vec4f(g.y * g.y * g.y,3.0 * f3.y - 6.0 * f2.y + 4.0,-3.0 * f3.y + 3.0 * f2.y + 3.0 * f.y + 1.0,f3.y)/ 6.0;var s = 0.0;
 for(var y = 0;y < 4;y++){for(var x = 0;x < 4;x++){s += textureLoad(tHgt,hw(b + vec2i(x - 1,y - 1),n),0).r * wx[x] * wy[y];}}return s;
 }
-struct VO{@builtin(position)pos:vec4f,@location(0)w:vec3f,@location(1)k:vec2f}
+struct VO{@builtin(position)pos:vec4f,@location(0)w:vec3f,@location(1)k:vec4f}
 fn lump(tb:vec4f,z:f32)-> f32{return smoothstep(0.30,1.10,tb.y)* min(tb.w,0.55)* 0.60 * smoothstep(0.05,0.22,tb.w)* smoothstep(B.h.x,B.h.x + 1.6,z);}
+fn cellOf()-> f32{return B.m.y / f32(textureDimensions(tSw).y);}
+fn ahead(k:Bore,p:vec2f,cell:f32)-> vec2f{return vec2f(p.x,max(p.y,k.z + k.l + 1.5 * cell));}
+fn stateAt(k:Bore,s:f32,on:f32,bed:f32,a:vec4f,c:vec4f)-> vec4f{
+let am = max(c.w,0.0);if(s >= k.l){return mix(a,c,on);}let d = max(boreTop(k,s,bed + am,bed + max(a.w,0.0)).x - bed,0.0);let wh = boreWhite(k,s,d - am,d);return mix(a,vec4f(max(a.x,wh.x),max(a.y,wh.y),max(a.z,smoothstep(0.001,0.006,d)),d),on);
+}
+fn under(c:vec4f,tb:vec4f)-> f32{return clamp(c.w / max(tb.w,1e-3),0.0,1.0);}
 @vertex fn vs(@builtin(vertex_index)vi:u32,@builtin(instance_index)ii:u32)-> VO{
-let ring = f32(ii +(vi & 1u));let r = G.g.z *(exp(ring * G.g.w)- 1.0);let a = G.g.x + f32(vi >> 1u)* G.g.y;var x = G.o.xy + vec2f(sin(a),-cos(a))* r;x.y = clamp(x.y,B.h.x,B.m.z);let k = smoothstep(B.h.x,B.h.x + 2.4,x.y);let uv = swUV(x);
-let sp = max((r + G.g.z)* G.g.w,r * G.g.y);let tb = textureSampleLevel(tSw,sWX,uv,clamp(log2(sp /(B.m.y / f32(textureDimensions(tSw).y))),0.0,3.0));var y = hgt(x)+ tb.w + 0.0025;let am = lump(tb,x.y)*(1.0 - smoothstep(0.35,1.2,sp));var z = x.y;
-if(am > 0.004){let h =(puff(puffQ(x.x * 2.1,(x.y - tb.w)* 2.4,F.time.x))- 0.25)* am;y += h;z += h * 0.35;}
-if(k < 1.0){y = mix(surfTop(x.x,x.y,B.t.x),y,k);}var o:VO;o.w = vec3f(x.x,y,z)- F.cam.xyz;o.k = vec2f(am,sp);o.pos = F.viewProj * vec4f(o.w + F.cam.xyz,1.0);return o;
+let ring = f32(ii +(vi & 1u));let r = G.g.z *(exp(ring * G.g.w)- 1.0);let a = G.g.x + f32(vi >> 1u)* G.g.y;var x = G.o.xy + vec2f(sin(a),-cos(a))* r;x.y = clamp(x.y,B.h.x,B.m.z);let k = smoothstep(B.h.x,B.h.x + 2.4,x.y);let cell = cellOf();
+let sp = max((r + G.g.z)* G.g.w,r * G.g.y);let lod = clamp(log2(sp / cell),0.0,3.0);var tb = textureSampleLevel(tSw,sWX,swUV(x),lod);let bed = hgt(x);let kb = boreAt(x.x,B.t.x);let s = x.y - kb.z;let on = boreOn(kb,s,cell);var uv = swUV(x);var r1 = 1.0;if(on > 0.0){let ua = swUV(ahead(kb,x,cell));let c = textureSampleLevel(tSw,sWX,ua,lod);tb = stateAt(kb,s,on,bed,tb,c);if(s > 0.0){uv = ua;r1 = under(c,tb);}}
+let dep = max(tb.w,0.0);var y = bed + dep + 0.0025;let am = lump(tb,x.y)*(1.0 - smoothstep(0.35,1.2,sp));var z = x.y;
+if(am > 0.004){let h =(lumps(vec2f(x.x,x.y - dep),boreFlow(kb,s,textureSampleLevel(tFlow,sWX,uv,lod).zw,r1),F.time.x,sp * 2.2).x + 0.23)* am;y += h;z += h * 0.35;}
+if(k < 1.0){y = mix(surfTop(x.x,x.y,B.t.x),y,k);}var o:VO;o.w = vec3f(x.x,y,z)- F.cam.xyz;o.k = vec4f(am,sp,bed,x.y);o.pos = F.viewProj * vec4f(o.w + F.cam.xyz,1.0);return o;
 }
 struct Out{@location(0)c:vec4f,@location(1)m:vec4f}
 fn proj(p:vec3f)-> vec3f{let c = F.viewProjN * vec4f(p + F.cam.xyz,1.0);return vec3f(c.xy / max(c.w,1e-4)* vec2f(0.5,-0.5)+ 0.5 + F.jitter.xy,c.w);}
@@ -2416,10 +2474,13 @@ fn washBump(p:vec2f,U:vec2f,t:f32,gx:vec2f,gy:vec2f,be:f32)-> vec2f{
 var o = vec2f(0.0);for(var k = 0;k < 2;k++){let r = rewind(t,1.3,k);let q = p - U * r.z + r.xy * 23.0;o +=(vec2f(billowAt(q + vec2f(be,0.0),gx,gy,1.35),billowAt(q + vec2f(0.0,be),gx,gy,1.35))- billowAt(q,gx,gy,1.35))*(r.w / be);}return o;
 }
 @fragment fn fs(v:VO)-> Out{
-let W = v.w + F.cam.xyz;let p = W.xz;let uv = swUV(p);let gx = dpdx(p);let gy = dpdy(p);let kk = smoothstep(B.h.x,B.h.x + 4.0,p.y);let pf = vec2f(p.x,p.y - W.y * 1.3 * kk);let hx = dpdx(pf);let hy = dpdy(pf);let sz = vec2f(B.s.z * B.t.y,B.m.y);let tb = textureSampleGrad(tSw,sWX,uv,gx / sz,gy / sz);let dep = tb.w;let sheen = smoothstep(0.30,0.95,tb.z);let sea = 1.0 - smoothstep(B.h.x,B.h.x + 3.0,p.y);if((dep < 0.0015 && sheen < 0.01)|| p.y > B.m.z - 0.1){discard;}
-let dist = length(v.w);let V = -v.w / dist;let e = ign(v.pos.xy,F.time.z);let S = F.sun.xyz;let fl = textureSampleGrad(tFlow,sWX,uv,gx / sz,gy / sz);let U = fl.zw * smoothstep(0.001,0.012,dep);let sp = length(U);let t = F.time.x;let fp = max(length(gx),length(gy));
+let W = v.w + F.cam.xyz;let p = vec2f(W.x,v.k.w);let gx = dpdx(p);let gy = dpdy(p);let kk = smoothstep(B.h.x,B.h.x + 4.0,p.y);let sz = vec2f(B.s.z * B.t.y,B.m.y);let cell = cellOf();
+let kb = boreAt(p.x,B.t.x);let sb = p.y - kb.z;let on = boreOn(kb,sb,cell);var uv = swUV(p);let ta = textureSampleGrad(tSw,sWX,uv,gx / sz,gy / sz);if(on > 0.0 && sb > 0.0){uv = swUV(ahead(kb,p,cell));}let tc = textureSampleGrad(tSw,sWX,uv,gx / sz,gy / sz);let tb = stateAt(kb,sb,on,v.k.z,ta,tc);
+var fl = textureSampleGrad(tFlow,sWX,uv,gx / sz,gy / sz);if(on > 0.0 && sb > 0.0 && sb < kb.l){let q = sb / kb.l;let g = boreTop(kb,sb,v.k.z + max(tc.w,0.0),0.0).y;fl = vec4f(mix(fl.xy,fl.xy *(q * q)+ vec2f(-g * kb.d,g),on),fl.zw);}
+let dep = max(tb.w,0.0);let pf = vec2f(p.x,p.y - mix(v.k.z + dep,W.y,0.6)* 1.3 * kk);let hx = dpdx(pf);let hy = dpdy(pf);let sheen = smoothstep(0.30,0.95,tb.z);let sea = 1.0 - smoothstep(B.h.x,B.h.x + 3.0,p.y);if((dep < 0.0015 && sheen < 0.01)|| p.y > B.m.z - 0.1){discard;}
+let dist = length(v.w);let V = -v.w / dist;let e = ign(v.pos.xy,F.time.z);let S = F.sun.xyz;let U = boreFlow(kb,sb,fl.zw,under(tc,tb))* smoothstep(0.001,0.012,dep);let sp = length(U);let t = F.time.x;let fp = max(length(gx),length(gy));
 let lod = max(log2(max(sqrt(max(length(gx),1e-6)* max(length(gy),1e-6))* 0.75 / 0.0032,1.0)),0.0);let film = smoothstep(0.002,0.03,dep);let am =(0.10 + 0.55 * smoothstep(0.15,1.8,sp)+ 0.7 * saturate(tb.y))* film * mix(0.55,1.0,smoothstep(0.03,0.3,dep));let rr = ripples(p,U,t,lod);let rs = rr.xy * am;let rv = rr.w * am * am;
-var wave = clamp(fl.xy,vec2f(-1.6),vec2f(1.6));let wh = saturate(v.k.x / 0.16);if(v.k.x > 0.004){let h1 = 0.05;let q0 = puff(puffQ(p.x * 2.1,(p.y - dep)* 2.4,t));wave += vec2f(puff(puffQ((p.x + h1)* 2.1,(p.y - dep)* 2.4,t))- q0,puff(puffQ(p.x * 2.1,(p.y - dep + h1)* 2.4,t))- q0)/ h1 * v.k.x * clamp(0.5 / max(v.k.y,0.05),0.25,1.0);}let s = wave + rs;let va = max(rv - dot(rs,rs),0.0)* 0.5 + mix(mix(0.030,0.0009,sheen),0.0004,film)+ 0.02 * saturate(tb.y - 0.25);
+var wave = clamp(fl.xy,vec2f(-1.6),vec2f(1.6));let wh = saturate(v.k.x / 0.16);if(v.k.x > 0.004){let h = lumps(vec2f(p.x,p.y - dep),U,t,sqrt(length(gx)* length(gy))* 1.4);wave += h.yz * vec2f(1.0,clamp(1.0 - fl.y,0.5,2.5))*(v.k.x * clamp(0.5 / max(v.k.y,0.05),0.25,1.0));}let s = wave + rs;let va = max(rv - dot(rs,rs),0.0)* 0.5 + mix(mix(0.030,0.0009,sheen),0.0004,film)+ 0.02 * saturate(tb.y - 0.25);
 var N = normalize(vec3f(-s.x,1.0,-s.y));let nv0 = dot(N,V);if(nv0 < 0.03){N = normalize(N + V *(0.03 - nv0));}let nv = max(dot(N,V),0.03);let cs = textureSampleLevel(tCShadow,sLin,v.w.xz / 24000.0 + 0.5,0.0).r;let sun = F.sunE.xyz * cs;let amb = textureSampleLevel(tIrr,sLin,vec3f(0.0,1.0,0.0),0.0).rgb * INV_PI;
 let T = refract(-V,N,1.0 / N_W);let z0 = dot(v.w,F.fwd.xyz);let ty = max(-T.y,0.12);var len = max(dep,0.001)/ ty;var q = v.pos.xy * F.size.zw;let uv0 = q;if(dep > 0.004){for(var i = 0;i < 2;i++){let r = proj(v.w + T * len);if(any(r.xy < vec2f(0.001))|| any(r.xy > vec2f(0.999))){break;}let zs = lin(r.xy);if(zs < z0 - 0.03){break;}q = r.xy;let g = at(q,zs);len = clamp((v.w.y - g.y)/ ty,0.001,9.0);}}
 let air = saturate(tb.y * 0.8 + tb.x * 0.15);let bs = B.c.xyz + vec3f(1.2,1.35,1.35)* air * air + vec3f(0.34,0.27,0.18)* smoothstep(0.5,2.5,sp);let c = B.a.xyz + bs * 0.35;let bed = textureSampleLevel(tScene,sLin,q,saturate(len * 0.4)).rgb;let Tr = exp(-c * len);let mu = dot(T,B.l.xyz);let Ed = sun *(S.y * 0.95)+ amb * PI * 0.93;let src = bs / c *(sun * 0.95 * exp(-c *(dep * 0.5 / B.l.y))*(phaseW(mu)+ hg(mu,0.90)* 1.6)+(amb * exp(-c *(dep * 0.6))* 0.5 + Ed * exp(-c *(dep * 1.15))* 0.115)* 0.55);let body = bed * Tr + src *(vec3f(1.0)- Tr);
@@ -2431,7 +2492,7 @@ let bump = washBump(pf,U,t,hx,hy,0.010 + pt.fp * 0.8)* mix(0.2,0.9,la.thick);let
 let wrap = mix(mix(0.40,0.18,la.thick),0.55,wh);let wr = saturate((dot(nf,S)+ wrap)/(1.0 + wrap));let ao = mix(mix(1.0,mix(0.45,1.0,smoothstep(0.24,0.62,la.h)),la.thick),1.0,wh * 0.45);let bk = pow(saturate(dot(-V,S)),3.0)* 0.5 *(1.0 - la.thick * 0.5)* exp(-c * dep);
 spark *= 1.0 - cov;let alb = mix(vec3f(0.62,0.66,0.66),vec3f(0.86,0.88,0.89),saturate(la.thick * 1.2 + 0.2))* mix(0.72,1.06,smoothstep(0.24,0.72,la.tone));let Lf = alb * INV_PI *(sun *(wr + bk + vec3f(0.12,0.135,0.135)* wh)* mix(1.0,ao,0.6)+ amb * PI * mix(0.55 + 0.45 * nf.y,0.85 + 0.25 * nf.y,wh)* ao);col = mix(col,Lf,cov * mix(0.62,0.98,saturate(la.thick * 1.6)));
 }
-let ae = aerial(uv0,dist,-V);let mvp = F.prevViewProjN * vec4f(W - vec3f(U.x,0.0,U.y)*(F.time.y * kk * mix(0.4,1.0,cv)),1.0);var o:Out;o.c = vec4f(min(col * ae.t + ae.s,vec3f(20000.0)),1.0 + spark * ae.t.g);o.m = vec4f(uv0 - F.jitter.xy -(mvp.xy / max(mvp.w,1e-3)* vec2f(0.5,-0.5)+ 0.5),0.55 * film + 0.1,1.0);return o;
+let ae = aerial(uv0,dist,-V);let mvp = F.prevViewProjN * vec4f(W - vec3f(U.x,fl.y *(U.y - kb.v)* on,U.y)*(F.time.y * kk * mix(0.4,1.0,cv)),1.0);var o:Out;o.c = vec4f(min(col * ae.t + ae.s,vec3f(20000.0)),1.0 + spark * ae.t.g);o.m = vec4f(uv0 - F.jitter.xy -(mvp.xy / max(mvp.w,1e-3)* vec2f(0.5,-0.5)+ 0.5),0.55 * film + 0.1,1.0);return o;
 }`,"../shaders/surf/swashmap.wgsl":`var tSw:texture_2d<f32>;
 var sWX:sampler;
 fn swUV(p:vec2f)-> vec2f{return vec2f(p.x /(B.s.z * B.t.y)+ 0.5,(p.y - B.m.x)/ B.m.y);}`,"../shaders/surf/under.wgsl":`#include lib/common
@@ -2561,7 +2622,20 @@ if(W.z > B.m.z){return o;}let s = textureSampleLevel(tSw,sWX,swUV(W.xz),max(log2
 let h = surfTop(W.x,min(W.z,B.h.x),B.t.x);let d = h - W.y;o.w = 1.0 - smoothstep(0.05,0.5,-d);if(d <= 0.0){return o;}let k = cutNear(W.x,W.z,B.t.x);let c = secOf(k,W);o.d = select(d,max(c.low - W.y,0.0)+ max(c.top - c.und,0.0),hollow(c));o.l = d / B.l.y;if(abs(W.z - k.zc)< B.s.y * 3.0){o.l = slab(k,W,B.l.xyz,e);}
 let fp = max(dist * F.up.w * 2.0 * F.size.w,0.001)/ B.k.y * 512.0;let q = W.xz + B.l.xz / B.l.y * d;o.c = mix(1.0,causAt(q,d,max(log2(fp),0.0)+ 0.6,B.k.y),B.l.w * exp(-d * 0.05)* mix(1.0,0.45,smoothstep(8.0,60.0,dist)));return o;
 }`,"../shaders/surf/white.wgsl":`fn puff(p:vec3f)-> f32{let a = vnoise3(p)* 0.5 + 0.5;let b = abs(vnoise3(p * 2.17 + 5.3));let c = abs(vnoise3(p * 4.6 + 11.7));return a * 0.62 + b * 0.42 + c * 0.22;}
-fn puffQ(x:f32,s:f32,t:f32)-> vec3f{return vec3f(x * 0.62,s * 0.70 - t * 1.9,t * 0.85 + x * 0.05);}`,"../shaders/water/causmap.wgsl":`var tCaus:texture_2d<f32>;
+fn puffQ(x:f32,s:f32,t:f32)-> vec3f{return vec3f(x * 0.62,s * 0.70 - t * 1.9,t * 0.85 + x * 0.05);}
+fn vnoise3g(p:vec3f)-> vec3f{
+let i = vec3i(floor(p));let f = fract(p);let u = f * f * f *(f *(f * 6.0 - 15.0)+ 10.0);let d = 60.0 * f * f *(f *(f - 2.0)+ 1.0);
+let x = vec4u(vec2u(bitcast<u32>(i.x)),vec2u(bitcast<u32>(i.x)))+ vec4u(0u,1u,0u,1u);let y = bitcast<u32>(i.y);let z = bitcast<u32>(i.z);let hz = pcg4(vec4u(z,z + 1u,0u,0u));let hy = pcg4(vec4u(y,y + 1u,y,y + 1u)+ vec4u(hz.x,hz.x,hz.y,hz.y));
+let h = mix(u2f4(pcg4(x + vec4u(hy.x,hy.x,hy.y,hy.y))),u2f4(pcg4(x + vec4u(hy.z,hy.z,hy.w,hy.w))),u.z);let a = mix(h.x,h.y,u.x);let b = mix(h.z,h.w,u.x);return vec3f(mix(a,b,u.y)* 2.0 - 1.0,mix(h.y - h.x,h.w - h.z,u.y)* d.x,(b - a)* d.y);
+}
+fn puffG(p:vec3f,fp:f32)-> vec3f{
+let a = vnoise3g(p);var o = vec3f(a.x * 0.5 + 0.5,a.yz * 0.5)* 0.62;let k = 1.0 - smoothstep(vec2f(0.30),vec2f(0.75),fp * vec2f(2.17,4.6));o.x += 0.27 *(0.42 *(1.0 - k.x)+ 0.22 *(1.0 - k.y));
+if(k.x > 0.0){let b = vnoise3g(p * 2.17 + 5.3);let m = sqrt(b.x * b.x + 0.004);o += vec3f(m,b.yz *(b.x / m * 2.17))*(0.42 * k.x);}if(k.y > 0.0){let c = vnoise3g(p * 4.6 + 11.7);let m = sqrt(c.x * c.x + 0.004);o += vec3f(m,c.yz *(c.x / m * 4.6))*(0.22 * k.y);}return o;
+}
+#include water/rewind
+fn lumps(p:vec2f,U:vec2f,t:f32,fp:f32)-> vec3f{
+let sc = vec2f(1.30,1.68);var o = vec3f(0.0);for(var k = 0;k < 2;k++){let r = rewind(t,1.6,k);let q =(p - U * r.z)* sc + r.xy * 61.0;let g = puffG(vec3f(q,t * 0.55 + f32(k)* 17.3),fp * 1.5);o += vec3f(g.x - 0.48,g.yz * sc)* r.w;}return o;
+}`,"../shaders/water/causmap.wgsl":`var tCaus:texture_2d<f32>;
 fn causAt(p:vec2f,d:f32,lod:f32,tile:f32)-> f32{
 let c = textureSampleLevel(tCaus,sWave,p / tile,lod);if(d < 0.35){return mix(1.0,c.r,max(d,0.0)/ 0.35);}if(d < 1.1){return mix(c.r,c.g,(d - 0.35)/ 0.75);}if(d < 3.2){return mix(c.g,c.b,(d - 1.1)/ 2.1);}return mix(c.b,c.a,saturate((d - 3.2)/ 4.8));
 }`,"../shaders/water/caustic.wgsl":`#include lib/common
