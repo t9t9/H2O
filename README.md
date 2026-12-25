@@ -4,11 +4,13 @@ Photorealistic water that runs in your browser: open ocean, a mountain river, a 
 
 **[Run it in your browser](https://t9t9.github.io/H2O/)** · [Watch the 30-second film](https://t9t9.github.io/H2O/media/h2o.mp4) · [Download the offline version](https://t9t9.github.io/H2O/download.html) (62 MB) · [Screenshots](#screenshots)
 
-[![A tour of the water: ocean, breaking wave, beach, river, lake, ice, iceberg, clouds and the controls](media/preview.webp)](https://t9t9.github.io/H2O/media/h2o.mp4)
+[![A tour of the water: ocean, breaking wave, beach, river, lake, ice, iceberg, clouds, the controls and a phone](media/preview.webp)](https://t9t9.github.io/H2O/media/h2o.mp4)
 
 ## Run it
 
-**Online:** open [t9t9.github.io/H2O](https://t9t9.github.io/H2O/). The ocean appears after about 6 MB. Every other scene downloads its own files the first time you open it. The largest is the lake, at about 35 MB.
+**Online:** open [t9t9.github.io/H2O](https://t9t9.github.io/H2O/). The ocean appears after about 6 MB. Every other scene downloads its own files the first time you open it. The largest is the lake, at about 35 MB, or about 13 MB on a phone.
+
+**Phones and tablets:** open the same address. A stick, two buttons and gestures replace the keyboard, upright or on its side. H2O switches to a lighter quality level, downloads smaller textures and adjusts the drawing size to hold a steady frame rate. See [Touch controls](#touch-controls).
 
 **Offline:**
 
@@ -19,37 +21,38 @@ The downloaded file needs no server, installation or internet connection. The co
 
 **Sound:** music and water start by themselves, but browsers block sound until you interact with the page. Click anywhere or press any key once, and it begins. The water sound follows the picture. It swells as a wave breaks, grows near the rapids and turns muffled under water.
 
-**Browser:** use a recent desktop version of Chrome or Edge with hardware acceleration. Firefox works too, but it runs on WebGL 2 and needs 4 to 13 seconds to prepare each scene. H2O picks a quality level from the name of your graphics card. If it runs slowly, press C and lower **Quality**.
+**Browser:** on a computer, use a recent version of Chrome or Edge with hardware acceleration. Firefox works too, but it runs on WebGL 2 and needs 4 to 13 seconds to prepare each scene. H2O picks a quality level from the name of your graphics card. If it runs slowly, press C and lower **Quality**.
 
-It has been tested in Chrome, Edge and Firefox on Windows with an RTX 5090. On that machine, a 1920 × 1080 frame at Ultra quality takes 2 to 7 ms of GPU time in Chrome. Safari, phones and other graphics cards have not been tested.
+It has been tested in Chrome, Edge and Firefox on Windows with an RTX 5090. On that machine, a 1920 × 1080 frame at Ultra quality takes 2 to 7 ms of GPU time in Chrome. The touch version has been tested only in Chrome's phone emulation on the same machine, with the features that phone chips often lack switched off. Real phones, Safari and other graphics cards have not been tested, so the speed on your phone may differ.
 
 ## The film
 
-[`media/h2o.mp4`](https://t9t9.github.io/H2O/media/h2o.mp4) is 30 seconds long, 1920 × 1080 at 60 fps, with sound. Every shot was rendered by H2O itself at Ultra quality, frame by frame. The water sound was recorded from the same scenes and mixed with the music.
+[`media/h2o.mp4`](https://t9t9.github.io/H2O/media/h2o.mp4) is 30 seconds long, 1920 × 1080 at 60 fps, with sound. Every shot was rendered by H2O itself, frame by frame. The phone shot uses the Light quality that phones get, and all others use Ultra. The water sound was recorded from the same scenes and mixed with the music.
 
 | Time | Feature |
 | --- | --- |
 | 0:00 | Title, over the ocean at sundown |
-| 0:03 | Ocean in a storm |
-| 0:05 | Breaking wave, from the side |
-| 0:07 | Breaking wave, inside the barrel |
-| 0:09 | Split view, half under water |
-| 0:11 | Beach |
-| 0:12 | River |
-| 0:15 | Clear shallows |
-| 0:16 | Lake, with ripples from a click |
-| 0:18 | Ice with frozen bubbles |
-| 0:20 | Iceberg |
-| 0:22 | Under water |
-| 0:24 | Clouds |
-| 0:25 | Moving the sun with the controls |
+| 0:02 | Ocean in a storm |
+| 0:04 | Breaking wave, from the side |
+| 0:06 | Breaking wave, inside the barrel |
+| 0:08 | Split view, half under water |
+| 0:09 | Beach |
+| 0:11 | River |
+| 0:13 | Clear shallows |
+| 0:15 | Lake, with ripples from a click |
+| 0:17 | Ice with frozen bubbles |
+| 0:18 | Iceberg |
+| 0:20 | Under water |
+| 0:22 | Clouds |
+| 0:23 | Moving the sun with the controls |
+| 0:26 | Touch controls on a phone |
 | 0:28 | Camera mode |
 
 Music: 'Borealis' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au
 
 ## Screenshots
 
-All captured at 1920 × 1080 from H2O. Select an image to open it at full size.
+All captured at 1920 × 1080 from H2O, or 1080 × 1920 for an upright phone. Select an image to open it at full size.
 
 ### Ocean
 
@@ -125,7 +128,18 @@ All captured at 1920 × 1080 from H2O. Select an image to open it at full size.
 | [![WebGL 2](media/screenshots/29-webgl2.jpg)](media/screenshots/29-webgl2.jpg) | |
 | **WebGL 2.** The split view on the WebGL 2 backend. The shaders are written once in WGSL and translated for WebGL 2, so both backends draw the same scene. | |
 
+### Phones and tablets
+
+| | |
+| --- | --- |
+| [![Upright phone](media/screenshots/30-phone.jpg)](media/screenshots/30-phone.jpg) | [![Adjust on a phone](media/screenshots/31-phone-adjust.jpg)](media/screenshots/31-phone-adjust.jpg) |
+| **Steer with your thumbs.** The stick on the left moves you, and the two buttons on the right raise and lower you. The lens widens on an upright screen so that less of the scene is cut off. | **Adjust.** The controls open as a sheet with tabs and leave the upper half of the picture free, so you see each change as you make it. |
+| [![Phone on its side](media/screenshots/32-phone-landscape.jpg)](media/screenshots/32-phone-landscape.jpg) | [![Camera on a phone](media/screenshots/33-phone-camera.jpg)](media/screenshots/33-phone-camera.jpg) |
+| **On its side.** Turn the phone and the controls move to the edges. They step back while you look around, and a tap brings them back. | **Camera.** The shutter sits under your thumb. Tap the picture to focus, then save the photo or share it. |
+
 ## Controls
+
+### Keyboard and mouse
 
 | Input | Action |
 | --- | --- |
@@ -142,6 +156,18 @@ All captured at 1920 × 1080 from H2O. Select an image to open it at full size.
 | M | Sound on or off |
 | F | Full screen |
 | H | Hide or show the interface |
+
+### Touch controls
+
+| Input | Action |
+| --- | --- |
+| Drag the picture | Look around |
+| Left stick | Move. Pull it past its ring to go faster |
+| Right buttons | Rise / descend |
+| Pinch | Zoom |
+| Slide the two rows at the bottom | Choose a scene or a view |
+| Tap the picture | Bring the buttons back. On the lake, it also drops a stone |
+| Icons at the top | Camera, Adjust, full screen, hide the interface, sound |
 
 ### Scenes and views
 
@@ -163,12 +189,13 @@ Add options to the end of the address, for example [`index.html?scene=surf&view=
 | --- | --- |
 | `scene` | `ocean` `river` `lake` `surf` `ice` `berg` `sky` |
 | `view` | The number of the view in the list above, counted from `0` |
-| `tier` | `low` `medium` `high` `ultra` |
+| `tier` | `light` `low` `medium` `high` `ultra` |
 | `api` | `webgpu` `webgl2` |
 | `lang` | `ko` starts in Korean |
 
 ## Known limits
 
+- H2O has not been tried on a real phone yet. If it runs badly on yours, please [open an issue](https://github.com/t9t9/H2O/issues) with the model and browser.
 - White water casts no shadow on the ground below it.
 - The foot of the breaking wave sometimes shows a dark, clumped patch.
 - On WebGL 2, the first visit to a scene can take a few seconds while the shaders are prepared.
